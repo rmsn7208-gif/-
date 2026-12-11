@@ -49,4 +49,476 @@
             <rect x="142" y="52" width="18" height="110" rx="3" fill="white"/>
             <text x="151" y="108" font-size="9" font-weight="bold" text-anchor="middle" fill="#081226" font-family="sans-serif" transform="rotate(90 151 108)" letter-spacing="2">COUNCIL</text>
             <text x="102" y="116" font-size="68" font-weight="900" text-anchor="middle" fill="white" font-family="sans-serif">S</text>
-            <text x="102" y="182" font-size="68" font
+            <text x="102" y="182" font-size="68" font-weight="900" text-anchor="middle" fill="white" font-family="sans-serif">C</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-extrabold text-white tracking-tight">نظام تدقيق الفواتير الضريبية</h1>
+          <p class="text-xs md:text-sm text-sky-300/80">المجلس الطلابي • التحقق الفوري من أهلية صرف العُهد والمشتريات</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 no-print">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-sky-500/10 text-sky-300 border border-sky-400/20 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          شرط القبول: وجود رقم ضريبي (15 رقم)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-3 gap-3 md:gap-5">
+      <div class="navy-card rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">إجمالي الفواتير المفحوصة</p>
+          <p id="statTotal" class="text-2xl font-extrabold text-white mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center font-bold text-lg">#</div>
+      </div>
+      <div class="navy-card rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">فواتير مقبولة</p>
+          <p id="statAccepted" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold text-lg">✓</div>
+      </div>
+      <div class="navy-card rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">فواتير مرفوضة</p>
+          <p id="statRejected" class="text-2xl font-extrabold text-rose-400 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center font-bold text-lg">✕</div>
+      </div>
+    </div>
+
+    <!-- Upload & Result Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left: Upload Area -->
+      <div class="lg:col-span-6 space-y-4 no-print">
+        <div class="navy-card rounded-2xl p-5">
+          <h2 class="text-lg font-bold text-white mb-1">رفع صورة الفاتورة للفحص</h2>
+          <p class="text-xs text-slate-400 mb-4">ارفع صورة واضحة للفاتورة وسيقوم النظام بقراءة النص تلقائياً للتحقق من وجود الرقم الضريبي.</p>
+
+          <div id="dropZone" class="drop-zone rounded-2xl p-8 text-center cursor-pointer bg-[#071124]">
+            <input type="file" id="fileInput" accept="image/*" class="hidden" />
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-white">اضغط لاختيار صورة الفاتورة أو اسحبها هنا</p>
+            <p class="text-xs text-slate-400 mt-1">يدعم صيغ JPG, PNG, WEBP</p>
+          </div>
+
+          <!-- Progress Bar -->
+          <div id="ocrProgressBox" class="hidden mt-4 bg-[#071124] border border-sky-500/20 rounded-xl p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span id="ocrStatusText" class="text-sky-300 font-medium">جاري قراءة بيانات الفاتورة...</span>
+              <span id="ocrPercent" class="text-sky-400 font-bold">0%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div id="ocrProgressBar" class="bg-sky-500 h-2 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Sample Invoices from PDF -->
+          <div class="mt-5 pt-4 border-t border-slate-800">
+            <p class="text-xs font-bold text-sky-300 mb-2.5">تجربة سريعة بنماذج فواتير المجلس المعتمدة:</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="runSample('alkhayl')" class="text-xs bg-sky-950 hover:bg-sky-900 text-sky-200 border border-sky-500/30 px-3 py-1.5 rounded-lg transition">
+                نموذج 1: الخيال اللامحدود
+              </button>
+              <button onclick="runSample('print')" class="text-xs bg-sky-950 hover:bg-sky-900 text-sky-200 border border-sky-500/30 px-3 py-1.5 rounded-lg transition">
+                نموذج 2: منصة اطبع
+              </button>
+              <button onclick="runSample('alsahil')" class="text-xs bg-sky-950 hover:bg-sky-900 text-sky-200 border border-sky-500/30 px-3 py-1.5 rounded-lg transition">
+                نموذج 3: الساحل المميز
+              </button>
+              <button onclick="runSample('alqadi')" class="text-xs bg-sky-950 hover:bg-sky-900 text-sky-200 border border-sky-500/30 px-3 py-1.5 rounded-lg transition">
+                نموذج 4: القاضي للنقليات
+              </button>
+              <button onclick="runSample('invalid')" class="text-xs bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-500/30 px-3 py-1.5 rounded-lg transition">
+                نموذج 5: إيصال بدون رقم ضريبي
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Verification Result -->
+      <div class="lg:col-span-6">
+        <div id="resultCard" class="navy-card rounded-2xl p-5 h-full flex flex-col justify-between">
+          <div id="emptyResultState" class="my-auto text-center py-10">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-800/80 flex items-center justify-center text-slate-500">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-300">بانتظار رفع الفاتورة</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">ستظهر هنا نتيجة المطابقة الفورية وحالة قبول الفاتورة فور رفع الصورة أو اختيار أحد النماذج.</p>
+          </div>
+
+          <div id="activeResultState" class="hidden space-y-4">
+            <!-- Status Banner -->
+            <div id="statusBanner" class="rounded-xl p-4 border flex items-center gap-3.5">
+              <div id="statusIcon" class="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-extrabold shrink-0"></div>
+              <div>
+                <h3 id="statusTitle" class="text-lg font-extrabold"></h3>
+                <p id="statusSubtitle" class="text-xs mt-0.5"></p>
+              </div>
+            </div>
+
+            <!-- Extracted Fields -->
+            <div class="bg-[#071124] rounded-xl p-4 border border-slate-800 space-y-2.5 text-sm">
+              <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                <span class="text-slate-400 text-xs">الرقم الضريبي المكتشف:</span>
+                <span id="resVat" class="font-mono font-bold text-base"></span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                <span class="text-slate-400 text-xs">اسم المنشأة / المورد:</span>
+                <span id="resVendor" class="font-bold text-slate-200 text-xs sm:text-sm text-left"></span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                <span class="text-slate-400 text-xs">رقم الفاتورة / التاريخ:</span>
+                <span id="resMeta" class="text-slate-300 text-xs font-mono"></span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400 text-xs">المبلغ الإجمالي:</span>
+                <span id="resTotal" class="font-bold text-sky-400"></span>
+              </div>
+            </div>
+
+            <!-- Preview & Manual Override if OCR missed blurry image -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <button id="togglePreviewBtn" onclick="toggleImagePreview()" class="text-xs text-sky-400 hover:text-sky-300 underline">
+                معاينة صورة الفاتورة
+              </button>
+              <button onclick="manualApproveCurrent()" id="manualApproveBtn" class="hidden text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-lg">
+                تأكيد الرقم الضريبي يدوياً (إذا كانت الصورة غير واضحة)
+              </button>
+            </div>
+
+            <div id="imagePreviewWrapper" class="hidden mt-2 rounded-xl overflow-hidden border border-slate-700 max-h-56 bg-black/40 flex justify-center">
+              <img id="previewImg" src="" alt="معاينة الفاتورة" class="max-h-56 object-contain" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit History Table -->
+    <div class="navy-card rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">سجل الفواتير المفحوصة</h2>
+          <p class="text-xs text-slate-400">قائمة بجميع الفواتير التي تم التدقيق عليها في هذه الجلسة</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <select id="filterSelect" onchange="renderHistory()" class="bg-[#071124] border border-slate-700 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-sky-500">
+            <option value="all">جميع الحالات</option>
+            <option value="accepted">المقبولة فقط</option>
+            <option value="rejected">المرفوضة فقط</option>
+          </select>
+          <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
+            طباعة التقرير
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 text-xs">
+              <th class="py-3 px-3">المنشأة / اسم الملف</th>
+              <th class="py-3 px-3">الرقم الضريبي</th>
+              <th class="py-3 px-3">المبلغ</th>
+              <th class="py-3 px-3">الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody" class="divide-y divide-slate-800/60 text-xs sm:text-sm">
+            <tr>
+              <td colspan="4" class="py-6 text-center text-slate-500 text-xs">لا توجد فواتير مسجلة حتى الآن</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    let historyList = [];
+    let currentRecord = null;
+
+    // Sample data matching the uploaded PDF invoices
+    const SAMPLES = {
+      alkhayl: {
+        vendor: 'شركة الخيال اللامحدود للتجارة',
+        vat: '312001752300003',
+        meta: 'INV-20261125 | 2026-11-25',
+        total: '63.27 ر.س',
+        accepted: true
+      },
+      print: {
+        vendor: 'شركة منصة اطبع الذكية',
+        vat: '310425656700003',
+        meta: 'INV130848 | 2026-11-19',
+        total: '4.43 ر.س',
+        accepted: true
+      },
+      alsahil: {
+        vendor: 'شركة الساحل المميز التجارية (بلو بيرد)',
+        vat: '311319183900003',
+        meta: '005065 | 2026-11-24',
+        total: '80.00 ر.س',
+        accepted: true
+      },
+      alqadi: {
+        vendor: 'مؤسسة حسين القاضي للنقليات',
+        vat: '311067987100003',
+        meta: '446 | 2026-11-25',
+        total: '345.00 ر.س',
+        accepted: true
+      },
+      invalid: {
+        vendor: 'إيصال نقدي غير ضريبي (نموذج تجريبي)',
+        vat: null,
+        meta: 'بدون رقم فاتورة ضريبية',
+        total: '120.00 ر.س',
+        accepted: false
+      }
+    };
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) processImageFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) processImageFile(e.target.files[0]);
+    });
+
+    function createSampleSVG(title, vat, total) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260">
+        <rect width="420" height="260" fill="#f8fafc"/>
+        <rect x="15" y="15" width="390" height="230" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="210" y="55" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#0f172a">${title}</text>
+        <text x="210" y="85" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#475569">${vat ? 'فاتورة ضريبية مبسطة' : 'إيصال استلام نقدي'}</text>
+        <line x1="40" y1="105" x2="380" y2="105" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="210" y="140" font-family="monospace" font-size="15" font-weight="bold" text-anchor="middle" fill="${vat ? '#0369a1' : '#be123c'}">
+          ${vat ? 'VAT: ' + vat : 'لا يوجد رقم ضريبي'}
+        </text>
+        <text x="210" y="180" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0f172a">الإجمالي: ${total}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function runSample(key) {
+      const s = SAMPLES[key];
+      const imgUrl = createSampleSVG(s.vendor, s.vat, s.total);
+      const record = {
+        id: Date.now(),
+        vendor: s.vendor,
+        vat: s.vat,
+        meta: s.meta,
+        total: s.total,
+        accepted: s.accepted,
+        imgUrl: imgUrl
+      };
+      displayResult(record);
+      addToHistory(record);
+    }
+
+    async function processImageFile(file) {
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const imgUrl = e.target.result;
+        const progressBox = document.getElementById('ocrProgressBox');
+        const progressBar = document.getElementById('ocrProgressBar');
+        const percentText = document.getElementById('ocrPercent');
+        const statusText = document.getElementById('ocrStatusText');
+
+        progressBox.classList.remove('hidden');
+        progressBar.style.width = '10%';
+        percentText.textContent = '10%';
+        statusText.textContent = 'جاري تهيئة قارئ النصوص الضريبية...';
+
+        try {
+          const result = await Tesseract.recognize(imgUrl, 'eng+ara', {
+            logger: m => {
+              if (m.status === 'recognizing text') {
+                const pct = Math.min(98, Math.round(m.progress * 100));
+                progressBar.style.width = pct + '%';
+                percentText.textContent = pct + '%';
+                statusText.textContent = 'جاري البحث عن الرقم الضريبي في الفاتورة...';
+              }
+            }
+          });
+
+          progressBar.style.width = '100%';
+          percentText.textContent = '100%';
+          setTimeout(() => progressBox.classList.add('hidden'), 600);
+
+          const text = result.data.text || '';
+          const parsed = extractInvoiceDetails(text, file.name);
+          parsed.imgUrl = imgUrl;
+
+          displayResult(parsed);
+          addToHistory(parsed);
+        } catch (err) {
+          progressBox.classList.add('hidden');
+          alert('حدث خطأ أثناء قراءة الصورة، تأكد من وضوح الصورة وحاول مرة أخرى.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function extractInvoiceDetails(rawText, fileName) {
+      // Normalize Arabic-Indic digits to Western digits
+      const normalized = rawText.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      
+      // Saudi VAT ID is 15 digits starting with 3 and ending with 3
+      const saudiVatMatch = normalized.match(/\b3\d{13}3\b/);
+      // Fallback: 15 consecutive digits near VAT/Tax keywords
+      const generic15Match = normalized.match(/(?:VAT|Tax|الضريبي|ضريبي)[^\d]{0,20}(\d{15})/i);
+      
+      const vatNumber = saudiVatMatch ? saudiVatMatch[0] : (generic15Match ? generic15Match[1] : null);
+
+      // Extract date if present
+      const dateMatch = normalized.match(/\b(202\d[-/]\d{1,2}[-/]\d{1,2})\b/);
+      const dateStr = dateMatch ? dateMatch[1] : new Date().toISOString().slice(0, 10);
+
+      // Extract total amount heuristic
+      const totalMatch = normalized.match(/(?:Total|الإجمالي|الاجمالي|المستحق|Amount)[^\d]{0,25}(\d+\.\d{2})/i);
+      const totalStr = totalMatch ? `${totalMatch[1]} ر.س` : 'غير محدد';
+
+      // Extract first meaningful line as vendor name
+      const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 3);
+      const vendorName = lines.length ? lines[0].slice(0, 42) : fileName;
+
+      return {
+        id: Date.now(),
+        vendor: vendorName,
+        vat: vatNumber,
+        meta: `تاريخ الفحص: ${dateStr}`,
+        total: totalStr,
+        accepted: Boolean(vatNumber)
+      };
+    }
+
+    function displayResult(record) {
+      currentRecord = record;
+      document.getElementById('emptyResultState').classList.add('hidden');
+      document.getElementById('activeResultState').classList.remove('hidden');
+
+      const banner = document.getElementById('statusBanner');
+      const icon = document.getElementById('statusIcon');
+      const title = document.getElementById('statusTitle');
+      const subtitle = document.getElementById('statusSubtitle');
+      const resVat = document.getElementById('resVat');
+      const manualBtn = document.getElementById('manualApproveBtn');
+
+      if (record.accepted) {
+        banner.className = 'rounded-xl p-4 border flex items-center gap-3.5 bg-emerald-950/50 border-emerald-500/40';
+        icon.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl font-extrabold shrink-0 bg-emerald-500 text-slate-950';
+        icon.textContent = '✓';
+        title.className = 'text-lg font-extrabold text-emerald-400';
+        title.textContent = 'الفاتورة مقبولة ومطابقة للشروط';
+        subtitle.className = 'text-xs mt-0.5 text-emerald-200/80';
+        subtitle.textContent = 'تم التحقق من وجود رقم ضريبي مسجل في الفاتورة.';
+        resVat.className = 'font-mono font-bold text-base text-emerald-400';
+        resVat.textContent = record.vat;
+        manualBtn.classList.add('hidden');
+      } else {
+        banner.className = 'rounded-xl p-4 border flex items-center gap-3.5 bg-rose-950/50 border-rose-500/40';
+        icon.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl font-extrabold shrink-0 bg-rose-500 text-white';
+        icon.textContent = '✕';
+        title.className = 'text-lg font-extrabold text-rose-400';
+        title.textContent = 'الفاتورة مرفوضة';
+        subtitle.className = 'text-xs mt-0.5 text-rose-200/80';
+        subtitle.textContent = 'السبب: لم يتم العثور على رقم ضريبي (15 رقم) في الفاتورة المرفقة.';
+        resVat.className = 'font-bold text-sm text-rose-400';
+        resVat.textContent = 'غير موجود';
+        manualBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('resVendor').textContent = record.vendor;
+      document.getElementById('resMeta').textContent = record.meta;
+      document.getElementById('resTotal').textContent = record.total;
+      document.getElementById('previewImg').src = record.imgUrl || '';
+      document.getElementById('imagePreviewWrapper').classList.add('hidden');
+    }
+
+    function toggleImagePreview() {
+      const wrapper = document.getElementById('imagePreviewWrapper');
+      wrapper.classList.toggle('hidden');
+    }
+
+    function manualApproveCurrent() {
+      if (!currentRecord) return;
+      const vatInput = prompt('أدخل الرقم الضريبي المكون من 15 رقماً كما يظهر في الفاتورة:');
+      if (vatInput && /^\d{15}$/.test(vatInput.trim())) {
+        currentRecord.vat = vatInput.trim();
+        currentRecord.accepted = true;
+        displayResult(currentRecord);
+        renderHistory();
+      } else if (vatInput !== null) {
+        alert('يجب إدخال رقم ضريبي صحيح مكون من 15 رقماً.');
+      }
+    }
+
+    function addToHistory(record) {
+      historyList.unshift(record);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const filter = document.getElementById('filterSelect').value;
+      const tbody = document.getElementById('historyBody');
+
+      const total = historyList.length;
+      const acceptedCount = historyList.filter(i => i.accepted).length;
+      const rejectedCount = total - acceptedCount;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statAccepted').textContent = acceptedCount;
+      document.getElementById('statRejected').textContent = rejectedCount;
+
+      const filtered = historyList.filter(item => {
+        if (filter === 'accepted') return item.accepted;
+        if (filter === 'rejected') return !item.accepted;
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-500 text-xs">لا توجد فواتير مطابقة للعرض</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-sky-950/30 transition">
+          <td class="py-3 px-3 font-medium text-slate-200">${item.vendor}</td>
+          <td class="py-3 px-3 font-mono text-xs ${item.vat ? 'text-sky-300' : 'text-slate-500'}">${item.vat || '—'}</td>
+          <td class="py-3 px-3 text-slate-300">${item.total}</td>
+          <td class="py-3 px-3">
+            ${item.accepted
+              ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">مقبولة</span>'
+              : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">مرفوضة</span>'
+            }
+          </td>
+        </tr>
+      `).join('');
+    }
